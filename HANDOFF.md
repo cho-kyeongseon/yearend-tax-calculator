@@ -3,6 +3,7 @@
 ## 현재 상태 (2026-12-23)
 - 계산, PDF 자동 입력, 연말정산 도우미 링크까지 완성.
 - 실습용 원천징수영수증 5건과 결정세액이 1원까지 일치하는 것을 확인했다.
+- GitHub 저장소를 만들고 Vercel에 배포했다: https://yearend-tax-calculator.vercel.app (main에 푸시하면 자동 배포)
 
 ## 알아 둘 것
 - 도우미 링크: 파일로 열면 옆 폴더의 `연말정산 도우미.html`, 웹에서는 https://yearend-teal.vercel.app 로 간다.

@@ -7,6 +7,10 @@
 - `tax.js`: 세금 계산. 세법 숫자는 모두 여기에 있다.
 - `pdf-read.js`: 원천징수영수증·간소화 PDF 읽기(pdf.js 3.11.174를 CDN에서 불러옴).
 
+## 주소
+- GitHub: https://github.com/cho-kyeongseon/yearend-tax-calculator (main에 푸시하면 Vercel 자동 배포)
+- Vercel 사이트: https://yearend-tax-calculator.vercel.app
+
 ## 작업 규칙
 - 작업 폴더는 USB이고, GitHub는 백업과 Vercel 배포용이다.
 - 기본 작업 브랜치는 main. 다른 브랜치는 요청할 때만 쓴다.
