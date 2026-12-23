@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>연말정산 모의계산기 · 2026년 귀속</title>
+<meta name="description" content="2026년 귀속 근로소득 연말정산 예상 환급액을 계산합니다.">
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0b0b0b);--ink:light-dark(#000000,#f2f2f2);--mute:light-dark(#555555,#ababab);
+  --line:light-dark(#e3e3e3,#262626);--soft:light-dark(#f5f5f5,#151515);
+  --acc:light-dark(#a4161a,#e0565a);--sky:light-dark(#1f8fd8,#5ec0f5);
+  --font:"Pretendard","Helvetica Neue",Helvetica,Arial,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;
+}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.7 var(--font);letter-spacing:.01em;word-break:keep-all;-webkit-font-smoothing:antialiased}
+.num{letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.strip{background:#000;color:#fff;text-align:center;font-size:13px;font-weight:600;letter-spacing:.24em;padding:8px 16px}
+.band{padding:clamp(32px,5vw,72px) max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,4.4vw,46px);font-weight:300;letter-spacing:.04em;line-height:1.3;margin:0 0 12px}
+.lead{margin:0;max-width:44em}
+.helper{margin-top:12px}
+a.tool{color:var(--sky);text-decoration:none;border-bottom:1px solid var(--sky);font-weight:500}
+a.tool:hover{border-bottom-width:2px}
+.cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,4vw,48px);align-items:start;margin-top:clamp(28px,4vw,48px)}
+.stack{display:grid;gap:24px}
+.side{align-self:stretch;align-content:start}
+.side .hero{position:sticky;top:0;z-index:2}
+
+.card{background:var(--soft);border-top:1px solid var(--ink);padding:28px clamp(20px,3vw,36px) 32px}
+.card h2{font-size:clamp(24px,2.6vw,30px);font-weight:400;letter-spacing:.16em;line-height:1.3;border-left:4px solid var(--sky);padding-left:14px;margin:0}
+.card h3{font-size:17px;font-weight:500;letter-spacing:.02em;margin:32px 0 0;padding-top:20px;border-top:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}
+.wide{grid-column:1/-1}
+label,.lab{display:block;font-size:14px;font-weight:500;letter-spacing:.04em;margin:20px 0 6px}
+.hint{font-size:14px;line-height:1.6;color:var(--mute);margin:8px 0 0;padding-left:10px;border-left:1px solid var(--line)}
+input,select{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-bottom:1px solid var(--ink);border-radius:0;padding:9px 12px;height:46px}
+input:focus,select:focus{outline:none;border-color:var(--sky);border-bottom:2px solid var(--sky)}
+.won{position:relative;display:block}
+.won input{text-align:right;padding-right:34px;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.won::after{content:"원";position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:14px;color:var(--mute);pointer-events:none}
+#salary{font-size:22px;font-weight:500;height:54px}
+.check{display:flex;gap:10px;align-items:flex-start;margin:20px 0 0;font-weight:500;cursor:pointer}
+.check input{width:20px;height:20px;flex:none;margin:2px 0 0;accent-color:var(--ink)}
+button{font:inherit;font-size:14px;letter-spacing:.06em;padding:8px 14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px;border-radius:0;cursor:pointer;transition:border-color .2s}
+button:hover{border-color:var(--ink)}
+button.main{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+:is(button,summary,a,.check input):focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+
+.row{background:var(--bg);border:1px solid var(--line);padding:0 14px 14px;margin-top:12px;display:grid;grid-template-columns:1.2fr 1fr 1.2fr auto;gap:0 12px;align-items:end}
+.row.edu{grid-template-columns:1.3fr 1fr auto}
+.row label{margin-top:12px}
+.row .check{margin:0;min-height:44px;align-items:center;font-size:14px}
+.row .status{grid-column:1/-1;font-size:14px;color:var(--mute);margin-top:10px}
+.row .status.bad{color:var(--acc)}
+
+details{border-bottom:1px solid var(--line)}
+details:first-of-type{margin-top:20px;border-top:1px solid var(--line)}
+summary{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:17px;font-weight:500;letter-spacing:.02em;padding:14px 0;min-height:56px;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:22px;font-weight:300;line-height:1}
+details[open]>summary::after{content:"−"}
+summary .sum{margin-left:auto;font-size:14px;font-weight:400;color:var(--mute)}
+.body{padding-bottom:24px}
+.body>.grid{row-gap:16px;align-items:end}
+.body>.grid label{margin-top:0}
+
+.drop{display:block;background:var(--bg);border:1px solid var(--line);border-bottom:1px solid var(--ink);padding:24px 16px;margin:20px 0 0;text-align:center;cursor:pointer;font-size:17px;letter-spacing:.02em;transition:border-color .2s}
+.drop:hover,.drop.over{border-color:var(--sky)}
+.drop:focus-within{outline:2px solid var(--ink);outline-offset:2px}
+.drop input{position:absolute;width:1px;height:1px;min-height:0;opacity:0;padding:0;border:0}
+.drop span{display:block;font-size:14px;font-weight:400;color:var(--mute);margin-top:4px}
+.found td:first-child,.found th:first-child{padding-right:0;width:36px}
+.found input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--ink);display:block}
+.found label{margin:0;font-size:15px;font-weight:400;letter-spacing:0;cursor:pointer}
+.found small{display:block;font-size:14px;color:var(--mute)}
+.found .g th{font-size:14px;color:var(--mute);padding-block:8px;background:var(--soft)}
+.filled{border-color:var(--sky)}
+
+.hero{background:#000;color:#fff;border-top:4px solid #5ec0f5;padding:28px clamp(20px,3vw,36px)}
+.hero .cap{font-size:14px;letter-spacing:.08em;color:#ccc}
+.hero .val{color:#5ec0f5;font-size:clamp(40px,5vw,60px);font-weight:400;line-height:1.15;margin:8px 0;overflow-wrap:anywhere}
+.hero .val small{font-size:.45em;margin-left:4px}
+.hero .val.idle{font-size:20px;font-weight:500;color:#fff;line-height:1.5}
+.hero dl{display:grid;grid-template-columns:1fr auto;gap:0;margin:16px 0 0;font-size:15px}
+.hero dt,.hero dd{margin:0;padding:10px 0;border-top:1px solid #2a2a2a}
+.hero dd{text-align:right}
+.warn{color:var(--acc);font-size:14px;line-height:1.6;margin:16px 0 0;padding:0;list-style:none}
+.warn:empty{display:none}
+table{width:100%;border-collapse:collapse;background:var(--bg);border:1px solid var(--line);margin-top:20px;font-size:15px}
+td,th{padding:12px 16px;border-bottom:1px solid var(--line);text-align:left;font-weight:400;vertical-align:top}
+td:last-child{text-align:right;font-weight:500;white-space:nowrap}
+tr.sub th,tr.sub td{font-size:14px;color:var(--mute);padding-block:8px}
+tr.sub th{padding-left:28px}
+tr.sub td{font-weight:400}
+tr.total th,tr.total td{background:var(--ink);color:var(--bg);font-weight:600;font-size:17px;padding-block:16px}
+tr.total td{color:light-dark(#5ec0f5,#1f8fd8);font-size:20px}
+.tips{list-style:none;margin:16px 0 0;padding:0}
+.tips li{padding:14px 0;border-bottom:1px solid var(--line)}
+.tips li:last-child{border-bottom:0;padding-bottom:0}
+.tips p{margin:4px 0 0;font-size:14px;line-height:1.6;color:var(--mute)}
+.tips strong{font-weight:500}
+.info{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,4vw,48px);margin-top:clamp(28px,4vw,48px);align-items:start}
+.days{list-style:none;margin:12px 0 0;padding:0}
+.days li{display:grid;grid-template-columns:88px 1fr;gap:20px;padding:16px 0;border-bottom:1px solid var(--line);align-items:center}
+.days b{font-size:26px;font-weight:300;line-height:1.05;text-align:center}
+.days .soon{color:var(--acc);font-weight:400}
+footer{border-top:1px solid var(--line);font-size:13px;letter-spacing:.04em;color:var(--mute);padding:24px max(5vw,16px) 48px}
+footer p{margin:0 0 6px}
+.mini{display:none}
+
+@media(max-width:900px){
+  .cols,.info{grid-template-columns:minmax(0,1fr)}
+  .side .hero{position:static}
+  .mini{display:flex;position:fixed;inset:auto 0 0;z-index:5;justify-content:space-between;align-items:center;gap:12px;background:#000;color:#fff;border-top:4px solid #5ec0f5;padding:12px max(5vw,16px) max(12px,env(safe-area-inset-bottom));text-decoration:none;font-size:14px}
+  .mini b{font-size:20px;font-weight:500;color:#5ec0f5}
+  footer{padding-bottom:110px}
+}
+@media(max-width:600px){
+  .strip{letter-spacing:.14em}
+  .card h2{letter-spacing:.08em}
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .row,.row.edu{grid-template-columns:1fr 1fr}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{
+  :root{color-scheme:light;--soft:#fff;--sky:#000}
+  .strip,.inputs,.info,.mini,.btns,.lead,.tipbox{display:none!important}
+  .cols{display:block}.side .hero{position:static}
+  .hero,.hero .cap,.hero .val,.hero .val.idle,tr.total th,tr.total td{background:#fff;color:#000}
+  .hero{border:1px solid #000}.hero dt,.hero dd{border-color:#ccc}
+}
+</style>
+</head>
+<body>
+<div class="strip">YEAR-END TAX SETTLEMENT · 2026</div>
+<main class="band"><div class="in">
+  <h1>연말정산 모의계산기</h1>
+  <p class="lead">2026년에 받은 월급으로 2027년 초 연말정산 결과를 미리 계산합니다. 총급여와 이미 낸 소득세만 넣어도 결과가 나오고, 공제를 채울수록 정확해집니다. 입력한 내용은 이 화면에서만 계산되며 어디에도 저장되거나 전송되지 않습니다.</p>
+  <p class="lead helper">어떤 공제를 받을 수 있는지 먼저 확인하고 싶다면 <a class="tool" id="helper" href="https://yearend-teal.vercel.app" target="_blank" rel="noopener">연말정산 도우미</a></p>
+
+  <div class="cols">
+  <form class="stack inputs" id="form" autocomplete="off">
+    <section class="card">
+      <h2>PDF로 채우기</h2>
+      <label class="drop" id="drop">PDF 파일 선택 또는 끌어다 놓기<input type="file" id="pdf" accept="application/pdf,.pdf" multiple><span>근로소득원천징수영수증, 홈택스 간소화 PDF · 여러 개 가능</span></label>
+      <p class="hint">없으면 건너뛰고 아래 칸에 직접 넣어도 됩니다. PDF는 이 컴퓨터 안에서만 읽고 어디에도 보내지 않아요.</p>
+      <p id="pdfState" role="status" style="margin:16px 0 0;font-weight:500" hidden></p>
+      <ul class="warn" id="pdfWarn"></ul>
+      <div id="pdfFound" hidden>
+        <p class="hint" id="pdfHint" hidden></p>
+        <div class="btns"><button type="button" class="main" id="pdfApply">체크한 금액 넣기</button><button type="button" id="pdfClear">PDF 지우기</button></div>
+        <table class="found"><tbody id="pdfRows"></tbody></table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>급여</h2>
+      <label for="salary">총급여 (비과세 제외)</label>
+      <span class="won"><input id="salary" data-won inputmode="numeric" placeholder="0"></span>
+      <p class="hint">근로소득원천징수영수증의 총급여 금액입니다. 세금을 떼기 전 연봉에서 식대 같은 비과세 수당을 뺀 금액이에요.</p>
+      <label for="paid">이미 낸 소득세 (기납부세액)</label>
+      <span class="won"><input id="paid" data-won inputmode="numeric" placeholder="0"></span>
+      <p class="hint">매달 급여명세서의 소득세를 1년치 더한 금액입니다. 지방소득세는 빼고 넣으세요. 10%로 자동 계산합니다.</p>
+      <div class="grid">
+        <div><label for="pension">국민연금 (1년치)</label><span class="won"><input id="pension" data-won inputmode="numeric" placeholder="0"></span></div>
+        <div><label for="health">건강·장기요양·고용보험 (1년치)</label><span class="won"><input id="health" data-won inputmode="numeric" placeholder="0"></span></div>
+      </div>
+      <div class="btns"><button type="button" id="estimate">총급여로 4대보험 추정</button></div>
+      <p class="hint" id="estimateNote" hidden>2026년 근로자 부담 요율로 추정한 값입니다. 명세서의 실제 금액을 알면 바꿔 넣으세요.</p>
+    </section>
+
+    <section class="card">
+      <h2>가족</h2>
+      <div class="grid">
+        <div><label for="birth">내 출생연도</label><input id="birth" class="num" inputmode="numeric" maxlength="4" placeholder="예: 1990"></div>
+        <div><label for="marital">배우자</label><select id="marital">
+          <option value="none">없음</option><option value="dep">있음 · 연 소득 100만원 이하</option><option value="earn">있음 · 소득이 더 많음</option></select></div>
+        <div id="spouseBox" hidden><label for="spouseBirth">배우자 출생연도</label><input id="spouseBirth" class="num" inputmode="numeric" maxlength="4" placeholder="예: 1992"></div>
+      </div>
+      <label class="check"><input type="checkbox" id="disabled"><span>본인이 장애인</span></label>
+      <label class="check" id="spouseDisBox" hidden><input type="checkbox" id="spouseDisabled"><span>배우자가 장애인</span></label>
+      <label class="check"><input type="checkbox" id="newlywed"><span>2026년에 혼인신고를 했다 (생애 한 번, 50만원)</span></label>
+      <label class="check"><input type="checkbox" id="womanDeduction"><span>여성이고, 배우자가 있거나 부양가족이 있는 세대주다 (부녀자공제)</span></label>
+      <h3>부양가족</h3>
+      <p class="hint">연 소득 100만원 이하(근로소득만 있으면 총급여 500만원 이하)이고, 다른 가족이 공제받지 않는 사람만 넣으세요. 나이 요건은 자동으로 확인합니다.</p>
+      <div id="members"></div>
+      <div class="btns"><button type="button" data-add="child">자녀 추가</button><button type="button" data-add="parent">부모·조부모 추가</button><button type="button" data-add="sibling">형제자매 추가</button></div>
+    </section>
+
+    <section class="card">
+      <h2>공제</h2>
+      <p class="hint" style="margin-top:16px">해당하는 항목만 펼쳐서 넣으세요. 모두 1년치 금액입니다.</p>
+
+      <details open><summary>신용카드·체크카드</summary><div class="body">
+        <div class="grid">
+          <div><label for="cCredit">신용카드</label><span class="won"><input id="cCredit" data-won inputmode="numeric" placeholder="0"></span></div>
+          <div><label for="cDebit">체크카드·현금영수증</label><span class="won"><input id="cDebit" data-won inputmode="numeric" placeholder="0"></span></div>
+          <div><label for="cMarket">전통시장</label><span class="won"><input id="cMarket" data-won inputmode="numeric" placeholder="0"></span></div>
+          <div><label for="cTransit">대중교통</label><span class="won"><input id="cTransit" data-won inputmode="numeric" placeholder="0"></span></div>
+          <div class="wide"><label for="cCulture">도서·공연·영화·박물관·헬스장·수영장</label><span class="won"><input id="cCulture" data-won inputmode="numeric" placeholder="0"></span></div>
+        </div>
+        <p class="hint">전통시장·대중교통·문화 금액은 신용카드와 체크카드 칸에서 빼고 넣으세요. 총급여의 25%를 넘게 쓴 금액부터 공제됩니다.</p>
+      </div></details>
+
+      <details><summary>연금저축·IRP</summary><div class="body"><div class="grid">
+        <div><label for="pensionSavings">연금저축</label><span class="won"><input id="pensionSavings" data-won inputmode="numeric" placeholder="0"></span></div>
+        <div><label for="irp">퇴직연금 (IRP·DC 본인 납입)</label><span class="won"><input id="irp" data-won inputmode="numeric" placeholder="0"></span></div>
+      </div><p class="hint">연금저축은 600만원, 퇴직연금과 합쳐 900만원까지 공제됩니다.</p></div></details>
+
+      <details><summary>보장성보험</summary><div class="body"><div class="grid">
+        <div><label for="insurance">일반 보장성보험료</label><span class="won"><input id="insurance" data-won inputmode="numeric" placeholder="0"></span></div>
+        <div><label for="insuranceDisabled">장애인전용 보장성보험료</label><span class="won"><input id="insuranceDisabled" data-won inputmode="numeric" placeholder="0"></span></div>
+      </div><p class="hint">자동차·실손·암보험 등이 해당합니다. 각각 100만원까지 공제되고, 저축성 보험은 안 됩니다.</p></div></details>
+
+      <details><summary>의료비</summary><div class="body"><div class="grid">
+        <div><label for="mSpecial">본인·6세 이하·65세 이상·장애인·중증질환자</label><span class="won"><input id="mSpecial" data-won inputmode="numeric" placeholder="0"></span></div>
+        <div><label for="mGeneral">그 밖의 가족</label><span class="won"><input id="mGeneral" data-won inputmode="numeric" placeholder="0"></span></div>
+        <div><label for="mPreemie">미숙아·선천성이상아</label><span class="won"><input id="mPreemie" data-won inputmode="numeric" placeholder="0"></span></div>
+        <div><label for="mInfertility">난임시술</label><span class="won"><input id="mInfertility" data-won inputmode="numeric" placeholder="0"></span></div>
+      </div><p class="hint">실손보험금과 건강보험공단 환급금은 빼고 넣으세요. 총급여의 3%를 넘는 금액부터 공제됩니다. 안경·렌즈는 1인당 50만원, 산후조리원은 출산 1회당 200만원까지 넣을 수 있어요.</p></div></details>
+
+      <details><summary>교육비</summary><div class="body">
+        <div id="edu"></div>
+        <div class="btns" style="margin-top:12px"><button type="button" data-edu>교육비 추가</button></div>
+        <p class="hint">한 사람마다 한 줄씩 넣으세요. 2026년부터 9세 미만 또는 초등 2학년 이하 자녀의 예능학원·체육시설 교습비도 됩니다. 자녀의 대학원비, 장학금이나 회사 학자금으로 낸 금액은 빼세요.</p>
+      </div></details>
+
+      <details><summary>월세</summary><div class="body"><div class="grid">
+        <div><label for="rent">낸 월세</label><span class="won"><input id="rent" data-won inputmode="numeric" placeholder="0"></span></div>
+        <div><label for="rentSpouse">배우자가 따로 공제받는 월세</label><span class="won"><input id="rentSpouse" data-won inputmode="numeric" placeholder="0"></span></div>
+      </div><p class="hint">무주택이고 총급여 8,000만원 이하일 때 받습니다. 85㎡ 이하(자녀 3명 이상은 100㎡ 이하) 또는 기준시가 4억원 이하 주택이며, 전입신고가 되어 있어야 합니다. 다른 시·군·구에 사는 맞벌이 부부는 합쳐서 1,000만원까지 각각 받을 수 있어요.</p></div></details>
+
+      <details><summary>주택 대출·청약</summary><div class="body"><div class="grid">
+        <div><label for="subscription">주택청약종합저축 납입액</label><span class="won"><input id="subscription" data-won inputmode="numeric" placeholder="0"></span></div>
+        <div><label for="lease">전월세 대출 원리금 상환액</label><span class="won"><input id="lease" data-won inputmode="numeric" placeholder="0"></span></div>
+        <div><label for="mortgage">주택담보대출 이자</label><span class="won"><input id="mortgage" data-won inputmode="numeric" placeholder="0"></span></div>
+        <div><label for="mortgageType">주택담보대출 조건</label><select id="mortgageType">
+          <option value="c">15년 이상 · 그 밖의 방식 (800만원)</option>
+          <option value="a">15년 이상 · 고정금리이고 비거치식 (2,000만원)</option>
+          <option value="b">15년 이상 · 고정금리이거나 비거치식 (1,800만원)</option>
+          <option value="d">10년 이상 · 고정금리이거나 비거치식 (600만원)</option></select></div>
+      </div><p class="hint">청약과 전월세 대출은 무주택 세대만, 주택담보대출 이자는 취득 당시 기준시가 6억원 이하인 1주택까지 됩니다. 청약은 총급여 7,000만원 이하이고 은행에 무주택확인서를 내야 해요.</p></div></details>
+
+      <details><summary>기부금</summary><div class="body"><div class="grid">
+        <div><label for="dGeneral">일반기부금 (종교단체 외)</label><span class="won"><input id="dGeneral" data-won inputmode="numeric" placeholder="0"></span></div>
+        <div><label for="dReligious">종교단체 기부금</label><span class="won"><input id="dReligious" data-won inputmode="numeric" placeholder="0"></span></div>
+        <div><label for="dSpecial">특례기부금 (국가·이재민 등)</label><span class="won"><input id="dSpecial" data-won inputmode="numeric" placeholder="0"></span></div>
+        <div><label for="dPolitical">정치자금 (본인만)</label><span class="won"><input id="dPolitical" data-won inputmode="numeric" placeholder="0"></span></div>
+        <div class="wide"><label for="dHometown">고향사랑기부금 (본인만)</label><span class="won"><input id="dHometown" data-won inputmode="numeric" placeholder="0"></span></div>
+      </div>
+      <label class="check"><input type="checkbox" id="dDisaster"><span>특별재난지역 선포 후 3개월 안에 그 지역에 기부했다</span></label></div></details>
+
+      <details><summary>중소기업 취업자 감면</summary><div class="body"><div class="grid">
+        <div><label for="sme">감면 대상</label><select id="sme"><option value="">해당 없음</option><option value="youth">청년 (90%, 5년)</option><option value="other">60세 이상·장애인·경력단절 (70%, 3년)</option></select></div>
+        <div><label for="smePay">감면 기간에 받은 급여</label><span class="won"><input id="smePay" data-won inputmode="numeric" placeholder="비우면 총급여 전체"></span></div>
+      </div><p class="hint">청년은 취업 당시 15~34세(군 복무기간은 빼고 계산)입니다. 한 해 200만원까지 감면되며 회사에 감면신청서를 내야 합니다. 금융·보험업, 보건업, 교육서비스업 등은 제외됩니다.</p></div></details>
+
+      <details><summary>투자·우리사주</summary><div class="body"><div class="grid">
+        <div><label for="growthFund">국민성장펀드 투자액</label><span class="won"><input id="growthFund" data-won inputmode="numeric" placeholder="0"></span></div>
+        <div><label for="employeeStock">우리사주조합 출연금</label><span class="won"><input id="employeeStock" data-won inputmode="numeric" placeholder="0"></span></div>
+        <div class="wide"><label for="youthFund">청년형 장기집합투자증권저축 납입액 (2025년까지 가입분)</label><span class="won"><input id="youthFund" data-won inputmode="numeric" placeholder="0"></span></div>
+      </div></div></details>
+
+      <div class="btns"><button type="button" id="sample">예시 값 넣어 보기</button><button type="button" id="clearAll">모두 지우기</button></div>
+    </section>
+  </form>
+
+  <div class="stack side" id="result">
+    <section class="hero" aria-live="polite">
+      <div class="cap" id="heroCap">예상 결과</div>
+      <div class="val idle num" id="heroVal">총급여를 넣으면 계산이 시작됩니다.</div>
+      <dl id="heroList" hidden></dl>
+    </section>
+    <section class="card" id="detail" hidden>
+      <h2>계산 과정</h2>
+      <ul class="warn" id="warn"></ul>
+      <table><tbody id="rows"></tbody></table>
+      <p class="hint" id="method"></p>
+      <div class="btns"><button type="button" class="main" id="copy">결과 복사</button><button type="button" id="print">인쇄</button></div>
+    </section>
+    <section class="card tipbox" id="tipbox" hidden>
+      <h2>더 줄이려면</h2>
+      <ul class="tips" id="tips"></ul>
+    </section>
+  </div>
+  </div>
+
+  <div class="info">
+    <section class="card">
+      <h2>올해 달라진 점</h2>
+      <ul class="tips">
+        <li><strong>카드 공제 한도가 자녀 수만큼 늘어요</strong><p>총급여 7,000만원 이하는 자녀 1명 350만원, 2명 이상 400만원입니다. 넘으면 275만원, 300만원입니다.</p></li>
+        <li><strong>주말부부는 월세를 각각 공제받아요</strong><p>주소지가 다른 시·군·구인 무주택 부부가 대상이고, 합쳐서 연 1,000만원까지입니다.</p></li>
+        <li><strong>초등 2학년까지 예체능 학원비가 공제돼요</strong><p>음악·미술·무용 학원과 태권도장·수영장 같은 체육시설이 해당합니다.</p></li>
+        <li><strong>자녀세액공제 나이가 9세 이상으로 올랐어요</strong><p>2017년생은 13세가 될 때까지 아동수당을 받으므로 이번 공제에서 빠집니다.</p></li>
+        <li><strong>고향사랑기부금 10만~20만원 구간은 40% 공제돼요</strong><p>20만원을 기부하면 약 13만원을 돌려받습니다.</p></li>
+        <li><strong>보육수당 비과세가 자녀 1명당 월 20만원이 됐어요</strong><p>6세 이하 자녀가 2명이면 월 40만원까지 총급여에서 빠집니다.</p></li>
+      </ul>
+    </section>
+    <section class="card">
+      <h2>일정</h2>
+      <ul class="days" id="days"></ul>
+    </section>
+  </div>
+</div></main>
+<footer><div class="in">
+  <p>2026년 12월 23일 기준 소득세법·조세특례제한법과 국세청 보도참고자료(2026.12.16.)로 만든 모의계산입니다. 실제 결과는 회사의 연말정산과 다를 수 있습니다.</p>
+  <p>근로소득만 있는 경우를 기준으로 합니다. 벤처투자, 노란우산공제, 외국납부세액, 이월기부금, 우리사주조합 기부금, ISA 만기 전환금은 계산에 넣지 않았습니다.</p>
+</div></footer>
+<a class="mini" href="#result"><span id="miniCap">예상 결과</span><b class="num" id="miniVal">총급여를 넣으세요</b></a>
+
+<script src="tax.js"></script>
+<script src="pdf-read.js"></script>
+<script>
+(function(){
+'use strict';
+const T = window.YearEndTax, $ = (id) => document.getElementById(id);
+const num = (v) => Number(String(v).replace(/[^\d]/g,'')) || 0;
+const won = (n) => Math.abs(Math.round(n)).toLocaleString('ko-KR');
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let last = null, uid = 0;
+
+/* 금액 칸: 입력하는 동안 쉼표를 넣고 커서 위치를 지킨다 */
+function formatWon(el){
+  const right = el.value.length - (el.selectionStart ?? el.value.length);
+  const digits = el.value.replace(/[^\d]/g,'').slice(0,12);
+  el.value = digits ? Number(digits).toLocaleString('ko-KR') : '';
+  if (document.activeElement === el){ const p = Math.max(0, el.value.length - right); el.setSelectionRange(p,p); }
+}
+const setWon = (id, v) => { $(id).value = v ? v.toLocaleString('ko-KR') : ''; };
+
+const REL = { child:'자녀·손자녀', parent:'부모·조부모', sibling:'형제자매' };
+function addMember(rel, d){
+  d = d || {}; const n = ++uid, el = document.createElement('div');
+  el.className = 'row'; el.dataset.rel = rel;
+  el.innerHTML = `<div><label for="b${n}">${REL[rel]} 출생연도</label><input id="b${n}" data-f="birth" class="num" inputmode="numeric" maxlength="4" placeholder="예: ${rel==='parent'?1958:2014}" value="${d.birth||''}"></div>
+    <label class="check"><input type="checkbox" data-f="disabled" ${d.disabled?'checked':''}><span>장애인</span></label>
+    ${rel==='child' ? `<div><label for="o${n}">올해 출산·입양</label><select id="o${n}" data-f="birthOrder"><option value="0">아니요</option><option value="1">첫째</option><option value="2">둘째</option><option value="3">셋째 이상</option></select></div>` : '<span></span>'}
+    <button type="button" data-del aria-label="${REL[rel]} 삭제">삭제</button><div class="status"></div>`;
+  if (rel==='child') el.querySelector('select').value = d.birthOrder || 0;
+  $('members').append(el); return el;
+}
+function addEdu(d){
+  d = d || {}; const n = ++uid, el = document.createElement('div');
+  el.className = 'row edu';
+  el.innerHTML = `<div><label for="t${n}">누구의 교육비</label><select id="t${n}" data-f="type"><option value="self">본인 (한도 없음)</option><option value="school">취학 전·초중고 (300만원)</option><option value="univ">대학생 (900만원)</option><option value="special">장애인 특수교육 (한도 없음)</option></select></div>
+    <div><label for="a${n}">금액</label><span class="won"><input id="a${n}" data-f="amount" data-won inputmode="numeric" placeholder="0" value="${d.amount?d.amount.toLocaleString('ko-KR'):''}"></span></div>
+    <button type="button" data-del aria-label="교육비 줄 삭제">삭제</button>`;
+  el.querySelector('select').value = d.type || 'school';
+  $('edu').append(el); return el;
+}
+
+function readMembers(){
+  const list = [...$('members').children].map((el) => {
+    const m = { rel: el.dataset.rel, birth: num(el.querySelector('[data-f=birth]').value), disabled: el.querySelector('[data-f=disabled]').checked, birthOrder: num(el.querySelector('[data-f=birthOrder]')?.value || 0) };
+    const c = T.checkMember(m), st = el.querySelector('.status');
+    const typed = String(m.birth).length === 4;
+    st.className = 'status' + (typed && !c.ok ? ' bad' : '');
+    st.textContent = !typed ? '출생연도 네 자리를 넣으세요' : !c.ok ? c.reason
+      : `올해 ${c.age}세 · 기본공제` + (c.senior?' · 경로우대':'') + (c.disabled?' · 장애인':'') +
+        (c.isChild ? (c.childCredit ? ' · 자녀세액공제' : m.birth===2017 ? ' (2017년생은 자녀세액공제 제외)' : ' (9세 미만은 자녀세액공제 제외)') : '');
+    return m;
+  });
+  if ($('marital').value === 'dep') list.push({ rel:'spouse', birth: num($('spouseBirth').value) || 1990, disabled: $('spouseDisabled').checked });
+  return list;
+}
+function read(){
+  const v = (id) => num($(id).value), c = (id) => $(id).checked;
+  return {
+    salary:v('salary'), paid:v('paid'), pension:v('pension'), health:v('health'),
+    birth:v('birth'), disabled:c('disabled'), married:$('marital').value !== 'none', members:readMembers(),
+    newlywed:c('newlywed'), womanDeduction:c('womanDeduction'),
+    card:{credit:v('cCredit'),debit:v('cDebit'),market:v('cMarket'),transit:v('cTransit'),culture:v('cCulture')},
+    pensionSavings:v('pensionSavings'), irp:v('irp'), insurance:v('insurance'), insuranceDisabled:v('insuranceDisabled'),
+    medical:{special:v('mSpecial'),general:v('mGeneral'),preemie:v('mPreemie'),infertility:v('mInfertility')},
+    education:[...$('edu').children].map((el)=>({type:el.querySelector('select').value,amount:num(el.querySelector('input').value)})),
+    rent:v('rent'), rentSpouse:v('rentSpouse'), subscription:v('subscription'), lease:v('lease'), mortgage:v('mortgage'), mortgageType:$('mortgageType').value,
+    donation:{general:v('dGeneral'),religious:v('dReligious'),special:v('dSpecial'),political:v('dPolitical'),hometown:v('dHometown'),disaster:c('dDisaster')},
+    sme:$('sme').value, smePay:v('smePay'), growthFund:v('growthFund'), employeeStock:v('employeeStock'), youthFund:v('youthFund'),
+  };
+}
+
+function render(){
+  $('spouseBox').hidden = $('spouseDisBox').hidden = $('marital').value !== 'dep';
+  const i = read();
+  $('detail').hidden = $('tipbox').hidden = $('heroList').hidden = !i.salary;
+  $('heroVal').className = 'val num' + (i.salary ? '' : ' idle');
+  if (!i.salary){
+    last = null; $('heroCap').textContent = $('miniCap').textContent = '예상 결과';
+    $('heroVal').textContent = '총급여를 넣으면 계산이 시작됩니다.'; $('miniVal').textContent = '총급여를 넣으세요'; return;
+  }
+  const r = last = T.calculate(i);
+  const known = i.paid > 0;
+  const cap = !known ? '올해 내야 할 세금 (지방소득세 포함)' : r.diff > 0 ? '돌려받을 세금 (지방소득세 포함)' : r.diff < 0 ? '더 내야 할 세금 (지방소득세 포함)' : '돌려받거나 더 낼 세금이 없어요';
+  const val = known ? r.diff : r.decided + r.local;
+  $('heroCap').textContent = cap; $('miniCap').textContent = cap.replace(' (지방소득세 포함)','');
+  $('heroVal').innerHTML = `${won(val)}<small>원</small>`; $('miniVal').textContent = won(val) + '원';
+  const sign = (n) => (n < 0 ? '−' : '') + won(n) + '원';
+  $('heroList').innerHTML = [['결정세액 (올해 내야 할 소득세)', sign(r.decided)], ['지방소득세', sign(r.local)]]
+    .concat(known ? [['이미 낸 소득세와 지방소득세', sign(r.paid + r.paidLocal)]] : [])
+    .map(([a,b]) => `<dt>${a}</dt><dd class="num">${b}</dd>`).join('');
+
+  const notes = r.notes.slice();
+  if (!known) notes.unshift('이미 낸 소득세를 넣으면 돌려받을 금액을 계산합니다.');
+  $('warn').innerHTML = notes.map((n) => `<li>${esc(n)}</li>`).join('');
+
+  const row = (k, v, cls) => `<tr class="${cls||''}"><th scope="row">${esc(k)}</th><td class="num">${v}</td></tr>`;
+  const neg = (v) => v ? (v < 0 ? '+' : '−') + won(v) : '0';
+  $('rows').innerHTML = row('총급여', won(r.salary)) + row('근로소득공제', neg(r.earned)) + row('소득공제', neg(r.totalDed)) +
+    r.ded.map((d) => row(d.k, d.v < 0 ? '−' + won(d.v) : won(d.v), 'sub')).join('') +
+    row(`과세표준 (세율 ${Math.round(r.rate*100)}%)`, won(r.base)) + row('산출세액', won(r.tax)) + row('세액감면·세액공제', neg(r.totalCred)) +
+    r.cred.map((d) => row(d.k, won(d.v), 'sub')).join('') + row('결정세액', won(r.decided) + '원', 'total');
+  $('method').textContent = r.standard
+    ? `표준세액공제 13만원을 쓰는 편이 유리해서 건강·고용보험료, 주택대출, 보험료, 의료비, 교육비, 월세, 기부금 공제는 빼고 계산했습니다. 이 공제들을 쓰면 결정세액이 ${won(r.other)}원입니다.`
+    : `항목별 공제를 쓰는 편이 유리합니다. 표준세액공제 13만원을 쓰면 결정세액이 ${won(r.other)}원입니다.`;
+  if (r.unused > 0) $('method').textContent += ` 세액공제가 산출세액보다 ${won(r.unused)}원 많아 그만큼은 쓰이지 않습니다.`;
+  renderTips(i, r);
+}
+
+/* 실제로 다시 계산해서 줄어드는 금액을 보여 준다 */
+function renderTips(i, r){
+  const out = [], total = (x) => x.decided + x.local, now = total(r);
+  if (r.decided === 0) out.push(['이미 낼 소득세가 없어요','공제를 더 넣어도 돌려받는 금액은 늘지 않습니다.']);
+  else {
+    const room = 9000000 - r.pensionBase;
+    if (room > 0){
+      const save = now - total(T.calculate({ ...i, irp: (i.irp||0) + room }));
+      if (save > 0) out.push([`퇴직연금(IRP)에 ${won(room)}원을 더 넣으면 ${won(save)}원이 줄어요`,'12월 31일까지 넣은 금액만 올해 공제됩니다. 55세 전에 찾으면 세금을 다시 낼 수 있어요.']);
+    }
+    if (r.card.used < r.card.floor) out.push([`카드를 ${won(r.card.floor - r.card.used)}원 더 써야 공제가 시작돼요`,'공제가 시작되는 총급여의 25%까지는 어떤 카드를 써도 같습니다. 공제만 보고 더 쓸 필요는 없어요.']);
+    else if (r.card.amount - r.card.extra < r.card.limit) out.push([`카드 기본 한도가 ${won(r.card.limit - (r.card.amount - r.card.extra))}원 남았어요`,'지금부터는 신용카드(15%)보다 체크카드·현금영수증(30%)이 유리합니다.']);
+    else out.push(['카드 기본 한도를 다 채웠어요','전통시장·대중교통 사용액은 한도가 따로 있어 더 공제될 수 있습니다.']);
+    if (!i.donation.hometown){
+      const save = now - total(T.calculate({ ...i, donation: { ...i.donation, hometown: 100000 } }));
+      if (save > 0) out.push([`고향사랑기부금 10만원을 내면 ${won(save)}원이 줄어요`,'올해 12월 31일까지 기부한 금액이 대상이고, 답례품도 받을 수 있습니다.']);
+    }
+  }
+  $('tips').innerHTML = out.map(([a,b]) => `<li><strong>${esc(a)}</strong><p>${esc(b)}</p></li>`).join('');
+}
+
+/* 일정: 지난 날짜는 빼고, 30일 이내는 빨강 */
+const DAYS = [['2026-12-31','올해 공제분 마감','연금저축·IRP 납입, 기부, 혼인신고'],['2027-01-15','연말정산 간소화 서비스 개통','홈택스에서 공제자료 조회'],
+  ['2027-01-17','의료비 신고센터 마감','조회되지 않는 의료비 신고 (1.15.부터)'],['2027-01-19','일괄제공 동의 마감','회사가 일괄제공 서비스를 쓰는 경우'],
+  ['2027-03-10','회사가 지급명세서 제출','근로소득 연말정산 결과'],['2027-04-09','환급금 지급 법정 기한','보통은 회사가 2월 월급에 반영']];
+function renderDays(){
+  const today = new Date(); today.setHours(0,0,0,0);
+  const list = DAYS.map(([d,t,s]) => { const [y,m,day] = d.split('-').map(Number); return { n: Math.round((new Date(y,m-1,day) - today)/864e5), l: `${m}.${day}.`, t, s }; }).filter((x) => x.n >= 0);
+  $('days').innerHTML = list.length ? list.map((x) => `<li><b class="num${x.n<=30?' soon':''}">${x.l}</b><div><div style="font-weight:500">${x.t}</div><div style="font-size:14px;color:var(--mute)">${x.s}</div></div></li>`).join('') : '<li style="display:block">2026년 귀속 연말정산 일정이 모두 끝났습니다.</li>';
+}
+
+/* ---------- PDF로 채우기 ---------- */
+let pdfFiles = [], pdfItems = [], pdfFields = new Set();
+function showState(s){ $('pdfState').hidden = !s; $('pdfState').textContent = s || ''; }
+async function takePdf(list){
+  const files = [...list]; $('pdf').value = '';
+  if (!files.length) return;
+  const errors = [];
+  for (const [n, f] of files.entries()){
+    showState(`${n + 1}/${files.length} 읽는 중: ${f.name}`);
+    if (!/\.pdf$/i.test(f.name) && f.type !== 'application/pdf'){ errors.push(`${f.name}: PDF 파일이 아닙니다.`); continue; }
+    try {
+      const pages = await PdfRead.readPages(f, (name, again) => window.prompt(`${name}\n${again ? '비밀번호가 맞지 않습니다. 다시 넣어 주세요.' : 'PDF 비밀번호를 넣어 주세요.'}`));
+      pdfFiles = pdfFiles.filter((x) => x.name !== f.name).concat({ name: f.name, pages });
+    } catch (e) { errors.push(`${f.name}: ${/불러오지/.test(e.message) ? e.message : '열지 못했습니다. 비밀번호가 맞는지, 파일이 손상되지 않았는지 확인하세요.'}`); }
+  }
+  showPdf(errors);
+}
+function showPdf(errors){
+  const r = PdfRead.analyze(pdfFiles); pdfItems = r.items;
+  pdfItems.self = r.self;
+  const warn = errors.concat(r.warnings);
+  if (r.skipped.length) warn.push(`금액을 읽지 못한 항목이 있습니다. 직접 넣어 주세요: ${r.skipped.join(', ')}`);
+  $('pdfWarn').innerHTML = warn.map((w) => `<li>${esc(w)}</li>`).join('');
+  $('pdfFound').hidden = !pdfItems.length;
+  showState(pdfItems.length ? `${pdfFiles.length}개 파일에서 ${pdfItems.length}개 금액을 찾았습니다. 확인하고 넣어 주세요.` : warn.length ? '' : '금액을 찾지 못했습니다.');
+  let g = '';
+  $('pdfRows').innerHTML = pdfItems.map((i, n) => {
+    const head = i.group !== g ? `<tr class="g"><th colspan="3">${g = i.group}</th></tr>` : '';
+    return head + `<tr><td><input type="checkbox" id="p${n}" data-n="${n}" ${i.on ? 'checked' : ''}></td><td style="text-align:left;white-space:normal;font-weight:400"><label for="p${n}">${esc(i.label)}${i.who ? ` · ${esc(i.who)}` : ''}</label>${i.note ? `<small>${esc(i.note)}</small>` : ''}</td><td class="num">${i.amount < 0 ? '−' : ''}${won(i.amount)}</td></tr>`;
+  }).join('');
+  const fam = r.people.map((p) => `${p.name}(${p.year}년생)`).join(', ');
+  $('pdfHint').hidden = !fam;
+  $('pdfHint').textContent = fam ? `자료에 나온 가족: ${fam}. 기본공제 대상이면 아래 '가족'에 추가하세요. 소득이 있는 가족의 카드·보험료는 체크를 빼야 합니다.` : '';
+}
+function applyPdf(){
+  const sum = {}, edu = [];
+  pdfItems.filter((i) => i.on).forEach((i) => { if (i.field === 'edu') edu.push(i); else sum[i.field] = (sum[i.field] || 0) + i.amount; });
+  pdfFields.forEach((f) => { if (!(f in sum)) { setWon(f, 0); $(f).classList.remove('filled'); } });
+  pdfFields = new Set(Object.keys(sum));
+  for (const f in sum){ setWon(f, Math.max(0, sum[f])); $(f).classList.add('filled'); const d = $(f).closest('details'); if (d) d.open = true; }
+  [...$('edu').children].forEach((el) => { if (el.dataset.pdf || !num(el.querySelector('input').value)) el.remove(); });
+  edu.forEach((i) => { const el = addEdu(i); el.dataset.pdf = 1; el.closest('details').open = true; });
+  if (!$('edu').children.length) addEdu();
+  if (pdfItems.self) $('birth').value = pdfItems.self.year;
+  if ('pension' in sum || 'health' in sum) $('estimateNote').hidden = true;
+  render(); showState('칸에 넣었습니다. 금액이 맞는지 확인하고, 가족은 직접 추가하세요.');
+}
+function clearPdf(){ pdfFiles = []; pdfItems = []; pdfFields = new Set(); $('pdfFound').hidden = true; $('pdfWarn').innerHTML = $('pdfRows').innerHTML = ''; showState(''); document.querySelectorAll('.filled').forEach((e) => e.classList.remove('filled')); }
+$('pdf').addEventListener('change', (e) => takePdf(e.target.files));
+$('pdfRows').addEventListener('change', (e) => { if (e.target.dataset.n) pdfItems[e.target.dataset.n].on = e.target.checked; });
+$('pdfApply').onclick = applyPdf; $('pdfClear').onclick = clearPdf;
+['dragenter','dragover'].forEach((n) => $('drop').addEventListener(n, (e) => { e.preventDefault(); $('drop').classList.add('over'); }));
+['dragleave','drop'].forEach((n) => $('drop').addEventListener(n, () => $('drop').classList.remove('over')));
+$('drop').addEventListener('drop', (e) => { e.preventDefault(); takePdf(e.dataTransfer.files); });
+// 칸 밖에 떨어뜨려도 브라우저가 PDF로 넘어가지 않게 한다
+['dragover','drop'].forEach((n) => window.addEventListener(n, (e) => e.preventDefault()));
+
+function reset(){ clearPdf(); $('form').reset(); $('members').innerHTML = $('edu').innerHTML = ''; $('estimateNote').hidden = true; addEdu(); render(); }
+
+$('form').addEventListener('input', (e) => { if (e.target.matches('[data-won]')) formatWon(e.target); render(); });
+$('form').addEventListener('change', render);
+$('form').addEventListener('submit', (e) => e.preventDefault());
+$('form').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.add){ addMember(b.dataset.add).querySelector('input').focus(); render(); }
+  else if ('edu' in b.dataset){ addEdu().querySelector('select').focus(); }
+  else if ('del' in b.dataset){ b.closest('.row').remove(); render(); }
+});
+$('estimate').onclick = () => {
+  const s = num($('salary').value); if (!s){ $('salary').focus(); return; }
+  const x = T.estimateInsurance(s); setWon('pension', x.pension); setWon('health', x.health); $('estimateNote').hidden = false; render();
+};
+$("clearAll").onclick = reset;
+$('sample').onclick = () => {
+  reset();
+  const s = { salary:50000000, paid:2400000, cCredit:12000000, cDebit:8000000, cMarket:500000, cTransit:800000, cCulture:300000, pensionSavings:3000000, insurance:1200000, mSpecial:2000000, mGeneral:800000 };
+  for (const k in s) setWon(k, s[k]);
+  $('birth').value = 1986; $('marital').value = 'earn'; addMember('child',{birth:2014});
+  $('edu').innerHTML = ''; addEdu({type:'school',amount:1500000}); $('estimate').click();
+  $('result').scrollIntoView({block:'start'});
+};
+$('print').onclick = () => window.print();
+$('copy').onclick = async () => {
+  if (!last) return; const r = last;
+  const text = ['[2026년 연말정산 모의계산]', `총급여 ${won(r.salary)}원`, `결정세액 ${won(r.decided)}원 (지방소득세 ${won(r.local)}원 별도)`]
+    .concat(r.paid ? [`이미 낸 세금 ${won(r.paid + r.paidLocal)}원`, r.diff >= 0 ? `→ ${won(r.diff)}원 돌려받을 예정` : `→ ${won(r.diff)}원 더 낼 예정`] : []).concat('※ 모의계산이라 실제와 다를 수 있어요').join('\n');
+  let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; }
+  catch { const t = document.createElement('textarea'); t.value = text; document.body.append(t); t.select(); try { ok = document.execCommand('copy'); } catch {} t.remove(); }
+  $('copy').textContent = ok ? '복사했습니다' : '복사하지 못했습니다'; setTimeout(() => { $('copy').textContent = '결과 복사'; }, 1800);
+};
+// 이 컴퓨터에서 파일로 열었을 때는 옆 폴더의 도우미를 연다 (인터넷에 올리면 위 배포 주소 그대로)
+if (location.protocol === 'file:') $('helper').href = '../연말정산 도우미/연말정산 도우미.html';
+addEdu(); renderDays(); render();
+})();
+</script>
+</body>
+</html>

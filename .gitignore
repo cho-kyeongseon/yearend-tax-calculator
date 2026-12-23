@@ -1,0 +1,17 @@
+# 개인 자료·원본 데이터: GitHub에 올리지 않는다
+*.pdf
+*.xlsx
+*.xls
+*.csv
+*.hwp
+*.hwpx
+*.zip
+*.png
+*.jpg
+data/
+# 도구가 만드는 파일
+.claude/
+.vercel/
+__pycache__/
+.DS_Store
+Thumbs.db
